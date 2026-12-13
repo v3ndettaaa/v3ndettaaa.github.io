@@ -1,71 +1,812 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0c100e">
-  <meta name="description" content="V / v3ndettaaa — developer building browser tools, Python utilities, and Android apps. Explore the source.">
-  <title>v3ndettaaa — developer</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230c100e'/%3E%3Ctext x='12' y='46' font-family='monospace' font-size='44' fill='%237ee787'%3Ev%3C/text%3E%3C/svg%3E">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css">
-  <script src="./script.js" defer></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>v3ndettaaa — personal portfolio</title>
+<meta name="description" content="A personal portfolio by v3ndettaaa: a PDF editor, a Markdown editor, Telegram bots, study helpers, and other small projects. Built in English and Persian.">
+<link rel="icon" href="https://avatars.githubusercontent.com/u/136707635?v=4">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,900;1,9..144,400;1,9..144,600&family=Space+Grotesk:wght@400;500;600;700&family=Caveat:wght@500;700&family=Vazirmatn:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f2eee3;
+  --paper-2:#e9e2cf;
+  --page:#fdfbf4;
+  --ink:#17150e;
+  --ink-soft:#3c382d;
+  --red:#d92b1f;
+  --blue:#2438d8;
+  --hl:#ffd02e;
+  --teal:#0e7c6b;
+  --line:rgba(23,21,14,.16);
+  --radius:14px;
+  --serif:"Fraunces",Georgia,serif;
+  --sans:"Space Grotesk",system-ui,sans-serif;
+  --hand:"Caveat",cursive;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.55;overflow-x:hidden}
+::selection{background:var(--hl);color:var(--ink)}
+a{color:inherit}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:4px}
+img{max-width:100%}
+.wrap{width:min(1240px,92vw);margin-inline:auto}
+.hand{font-family:var(--hand)}
+.fa{font-family:"Vazirmatn",var(--sans)}
+
+/* ---------- pen cursor ---------- */
+#penCursor{position:fixed;left:0;top:0;width:14px;height:14px;margin:-7px 0 0 -7px;border:2px solid var(--ink);border-radius:50%;pointer-events:none;z-index:200;transition:width .18s,height .18s,margin .18s,background .18s,border-color .18s;mix-blend-mode:multiply}
+#penCursor.big{width:44px;height:44px;margin:-22px 0 0 -22px;background:rgba(255,208,46,.55);border-color:var(--red)}
+@media(pointer:coarse){#penCursor{display:none}}
+
+/* ---------- loader ---------- */
+#veil{position:fixed;inset:0;background:var(--ink);z-index:300;display:flex;align-items:center;justify-content:center;color:var(--paper);transition:transform .8s cubic-bezier(.76,0,.24,1)}
+#veil.gone{transform:translateY(-101%)}
+#veil .vname{font-family:var(--serif);font-weight:900;font-size:clamp(2rem,6vw,4rem);letter-spacing:-.02em}
+#veil .vname em{color:var(--hl);font-style:normal}
+#veil .vsub{font-family:var(--hand);color:var(--hl);font-size:1.5rem;text-align:center;margin-top:.2rem}
+
+/* ---------- nav ---------- */
+header{position:fixed;inset:0 0 auto;z-index:100;transition:background .3s,box-shadow .3s}
+header.scrolled{background:rgba(242,238,227,.88);backdrop-filter:blur(10px);box-shadow:0 1px 0 var(--line)}
+nav{display:flex;align-items:center;gap:1.4rem;padding:.9rem 0}
+.brand{display:flex;align-items:center;gap:.6rem;text-decoration:none;font-weight:700;font-size:1.05rem;margin-right:auto}
+.brand img{width:34px;height:34px;border-radius:50%;border:2px solid var(--ink)}
+.brand .star{color:var(--red)}
+nav .links{display:flex;gap:1.5rem}
+nav .links a{text-decoration:none;font-weight:500;position:relative;padding:.3rem 0}
+nav .links a::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--hl);transform:scaleX(0);transform-origin:left;transition:transform .25s}
+nav .links a:hover::after,nav .links a:focus-visible::after{transform:scaleX(1)}
+.btn{display:inline-flex;align-items:center;gap:.5rem;text-decoration:none;font-weight:700;padding:.8rem 1.4rem;border-radius:999px;border:2px solid var(--ink);transition:transform .18s,background .18s,color .18s,box-shadow .18s;min-height:48px}
+.btn-ink{background:var(--ink);color:var(--paper)}
+.btn-ink:hover{background:var(--red);border-color:var(--red);transform:translateY(-2px) rotate(-1deg)}
+.btn-ghost{background:transparent;color:var(--ink)}
+.btn-ghost:hover{background:var(--hl);transform:translateY(-2px)}
+.btn-paper{background:var(--paper);color:var(--ink)}
+.btn-paper:hover{background:var(--hl);transform:translateY(-2px) rotate(-1deg)}
+@media(max-width:680px){nav .links{display:none}}
+
+/* ---------- hero ---------- */
+.hero{position:relative;padding:9.5rem 0 5rem;background:
+  repeating-linear-gradient(to bottom,transparent 0 35px,rgba(36,56,216,.07) 35px 36px),
+  var(--paper);overflow:hidden}
+#inkTrail{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.hero .wrap{position:relative;z-index:2;display:grid;grid-template-columns:1.15fr .85fr;gap:3rem;align-items:center}
+.hero-kicker{display:flex;align-items:center;gap:.7rem;font-weight:600;margin-bottom:1.2rem}
+.hero-kicker .dot{width:10px;height:10px;border-radius:50%;background:var(--red);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.5)}}
+h1{font-family:var(--serif);font-weight:900;font-size:clamp(2.9rem,6.4vw,5.4rem);line-height:.98;letter-spacing:-.025em}
+h1 .hl-word{position:relative;white-space:nowrap}
+h1 .hl-word::before{content:"";position:absolute;left:-2%;right:-2%;bottom:.06em;height:.42em;background:var(--hl);z-index:-1;transform:rotate(-1.2deg);border-radius:2px}
+h1 .serif-it{font-style:italic;font-weight:600;color:var(--blue)}
+h1 .red{color:var(--red)}
+.circle-wrap{position:relative;display:inline-block}
+.circle-wrap svg{position:absolute;inset:-.18em -.3em -.28em;width:calc(100% + .6em);height:calc(100% + .46em);overflow:visible}
+.circle-wrap svg path{fill:none;stroke:var(--red);stroke-width:5;stroke-linecap:round;stroke-dasharray:600;stroke-dashoffset:600}
+.circle-wrap svg path.drawn{animation:draw 1s .9s cubic-bezier(.6,0,.3,1) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.hero-sub{max-width:34rem;margin-top:1.6rem;font-size:1.12rem;color:var(--ink-soft)}
+.hero-sub strong{color:var(--ink)}
+.hero-ctas{display:flex;flex-wrap:wrap;gap:.9rem;margin-top:2rem}
+.hero-note{font-family:var(--hand);font-size:1.55rem;color:var(--red);transform:rotate(-2deg);display:inline-block;margin-top:1.1rem}
+.hero-stats{display:flex;flex-wrap:wrap;gap:0;margin-top:2.6rem;border-top:2px solid var(--ink)}
+.hero-stats div{padding:.9rem 1.4rem .2rem 0;margin-right:1.4rem}
+.hero-stats b{font-family:var(--serif);font-size:1.9rem;font-weight:900;display:block;line-height:1}
+.hero-stats span{font-size:.85rem;color:var(--ink-soft)}
+
+/* hero document stack */
+.doc-stack{position:relative;justify-self:end;width:min(430px,100%)}
+.doc-main{background:var(--page);border:2px solid var(--ink);border-radius:6px;box-shadow:10px 12px 0 var(--ink);transform:rotate(2deg);padding:1.1rem 1.2rem 1.4rem;transition:transform .35s;position:relative;z-index:1}
+.doc-stack .sticky{z-index:6}
+.avatar-badge{z-index:7}
+.doc-main:hover{transform:rotate(0deg) translateY(-4px)}
+.doc-bar{display:flex;align-items:center;gap:.45rem;border-bottom:1px solid var(--line);padding-bottom:.7rem;margin-bottom:1rem}
+.doc-bar i{width:11px;height:11px;border-radius:50%;border:1.5px solid var(--ink);display:block}
+.doc-bar i:nth-child(1){background:var(--red)}.doc-bar i:nth-child(2){background:var(--hl)}.doc-bar i:nth-child(3){background:var(--teal)}
+.doc-bar span{margin-left:auto;font-size:.75rem;color:var(--ink-soft);font-weight:600}
+.doc-page-title{font-family:var(--serif);font-weight:600;font-size:1.45rem;line-height:1.2}
+.doc-lines{margin-top:.9rem;display:grid;gap:.55rem}
+.doc-lines i{display:block;height:9px;border-radius:99px;background:rgba(23,21,14,.18)}
+.doc-lines i:nth-child(2){width:82%}.doc-lines i:nth-child(3){width:64%}.doc-lines i:nth-child(4){width:88%;background:rgba(36,56,216,.35)}.doc-lines i:nth-child(5){width:45%}
+.doc-scribble{margin-top:1rem;width:78%}
+.doc-scribble path{fill:none;stroke:var(--blue);stroke-width:3.5;stroke-linecap:round}
+.doc-foot{display:flex;justify-content:space-between;align-items:center;margin-top:1.1rem;font-size:.8rem;font-weight:600}
+.doc-foot .tag{background:var(--hl);border:1.5px solid var(--ink);padding:.15rem .6rem;border-radius:99px;transform:rotate(-1.5deg)}
+.sticky{position:absolute;background:var(--hl);border:2px solid var(--ink);padding:1rem 1.1rem .9rem;width:190px;box-shadow:5px 6px 0 rgba(23,21,14,.85)}
+.sticky::before{content:"";position:absolute;top:-13px;left:50%;transform:translateX(-50%) rotate(-3deg);width:76px;height:22px;background:rgba(253,251,244,.75);border:1px solid rgba(23,21,14,.25)}
+.sticky-a{right:-26px;top:-52px;transform:rotate(5deg)}
+.sticky-a p{font-family:var(--hand);font-size:1.35rem;line-height:1.15}
+.sticky-b{left:-34px;bottom:-44px;transform:rotate(-4deg);background:#ffd9d4}
+.sticky-b .fa{font-size:1.05rem;font-weight:700;line-height:1.4;display:block}
+.sticky-b small{font-family:var(--hand);font-size:1.15rem;color:var(--red)}
+.avatar-badge{position:absolute;left:-30px;top:-34px;width:86px;height:86px;border-radius:50%;border:3px solid var(--ink);box-shadow:4px 5px 0 var(--ink);transform:rotate(-6deg);object-fit:cover;background:var(--page)}
+@media(max-width:980px){.hero .wrap{grid-template-columns:1fr}.doc-stack{justify-self:start;margin-top:1.5rem}.sticky-a{right:0}}
+@media(max-width:560px){.sticky-b{left:0}.avatar-badge{left:0}}
+
+/* ---------- marquee ---------- */
+.marquee{background:var(--ink);color:var(--paper);overflow:hidden;padding:.85rem 0;border-block:3px solid var(--ink);transform:rotate(-1deg) scale(1.02);position:relative;z-index:3}
+.marquee-track{display:flex;gap:2.6rem;width:max-content;animation:scroll 26s linear infinite;font-weight:700;font-size:1.02rem;white-space:nowrap}
+.marquee-track span em{font-style:normal;color:var(--hl)}
+@keyframes scroll{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.marquee-track{animation:none}.circle-wrap svg path{animation:none!important;stroke-dashoffset:0}}
+
+/* ---------- sections ---------- */
+section{padding:6.5rem 0}
+.sec-head{max-width:46rem;margin-bottom:3rem}
+.sec-head h2{font-family:var(--serif);font-weight:900;font-size:clamp(2.1rem,4.4vw,3.4rem);line-height:1.05;letter-spacing:-.02em}
+.sec-head h2 .serif-it{font-style:italic;font-weight:600;color:var(--red)}
+.sec-head p{margin-top:1rem;color:var(--ink-soft);max-width:36rem}
+.on-dark{color:var(--paper)}
+.on-dark h2 .serif-it{color:var(--hl)}
+.on-dark p{color:rgba(242,238,227,.75)}
+
+/* ---------- work / desk ---------- */
+#work{background:var(--ink);color:var(--paper);position:relative;overflow:hidden}
+#work::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 88% 8%,rgba(255,208,46,.14),transparent 42%),radial-gradient(circle at 6% 92%,rgba(36,56,216,.28),transparent 45%)}
+#work .wrap{position:relative}
+.desk{display:grid;grid-template-columns:.92fr 1.08fr;gap:3rem;align-items:start}
+.filters{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:1.4rem}
+.filters button{background:transparent;color:var(--paper);border:2px solid rgba(242,238,227,.4);border-radius:99px;padding:.55rem 1.05rem;font-weight:600;transition:all .2s;min-height:44px}
+.filters button:hover{border-color:var(--hl);color:var(--hl)}
+.filters button[aria-pressed="true"]{background:var(--hl);border-color:var(--hl);color:var(--ink)}
+.proj-list{display:grid}
+.proj-btn{text-align:left;background:transparent;border:0;border-top:1px solid rgba(242,238,227,.22);color:var(--paper);padding:1.15rem .4rem;display:grid;grid-template-columns:1fr auto;gap:.2rem 1rem;transition:background .2s,padding-left .2s;border-radius:4px}
+.proj-btn:last-child{border-bottom:1px solid rgba(242,238,227,.22)}
+.proj-btn:hover{background:rgba(242,238,227,.06);padding-left:.9rem}
+.proj-btn.active{background:rgba(255,208,46,.1);padding-left:.9rem;box-shadow:inset 4px 0 0 var(--hl)}
+.proj-btn .p-name{font-family:var(--serif);font-weight:700;font-size:1.35rem}
+.proj-btn.active .p-name{color:var(--hl)}
+.proj-btn .p-desc{grid-column:1;font-size:.92rem;color:rgba(242,238,227,.68);max-width:30rem}
+.proj-btn .p-meta{grid-row:1/3;grid-column:2;text-align:right;font-size:.82rem;font-weight:700;white-space:nowrap}
+.proj-btn .p-meta .stars{color:var(--hl);display:block;font-size:1rem}
+.proj-btn.hidden{display:none}
+
+/* stage */
+.stage{position:sticky;top:110px}
+.stage-paper{background:var(--page);color:var(--ink);border:2px solid var(--paper);border-radius:8px;box-shadow:12px 14px 0 rgba(255,208,46,.9);padding:1.6rem;transform:rotate(-1deg);min-height:430px;position:relative;overflow:hidden;transition:transform .35s}
+.stage-paper:hover{transform:rotate(0)}
+.stage-paper .tape{position:absolute;top:-12px;left:50%;transform:translateX(-50%) rotate(-2deg);width:120px;height:26px;background:rgba(255,208,46,.75);border:1px solid rgba(23,21,14,.2);z-index:4}
+.stage-top{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;border-bottom:1.5px solid var(--line);padding-bottom:1rem;margin-bottom:1.2rem}
+.stage-top h3{font-family:var(--serif);font-weight:900;font-size:1.9rem;line-height:1.05}
+.stage-top .lang{background:var(--ink);color:var(--paper);font-size:.78rem;font-weight:700;padding:.3rem .7rem;border-radius:99px;white-space:nowrap;transform:rotate(2deg)}
+.stage-desc{color:var(--ink-soft);max-width:32rem}
+.stage-paper p{color:var(--ink-soft)}
+.stage-paper .mock p.m-title{color:var(--ink)}
+.stage-note{font-family:var(--hand);font-size:1.5rem;color:var(--red);margin-top:.9rem;transform:rotate(-1.5deg);display:inline-block}
+.mock{margin-top:1.3rem;border:2px solid var(--ink);border-radius:6px;background:#fffdf4;padding:1.1rem;min-height:170px;position:relative}
+.mock .m-title{font-family:var(--serif);font-weight:700;font-size:1.15rem;margin-bottom:.6rem}
+.mock .m-lines{display:grid;gap:.5rem}
+.mock .m-lines i{display:block;height:8px;border-radius:99px;background:rgba(23,21,14,.2)}
+.mock .m-lines i.b{background:rgba(36,56,216,.4)}.mock .m-lines i.r{background:rgba(217,43,31,.45)}.mock .m-lines i.y{background:rgba(255,208,46,.75)}
+.mock .mini-sticky{position:absolute;right:12px;bottom:12px;background:var(--hl);border:1.5px solid var(--ink);padding:.5rem .7rem;font-family:var(--hand);font-size:1.15rem;transform:rotate(3deg);box-shadow:3px 3px 0 var(--ink)}
+.mock-svg{width:100%;height:auto;display:block}
+.stage-actions{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:1.4rem;align-items:center}
+.stage-stars{font-weight:700}
+.stage-stars b{color:var(--red);font-size:1.2rem}
+@media(max-width:980px){.desk{grid-template-columns:1fr}.stage{position:static}}
+
+/* archive rows */
+.archive{margin-top:4.5rem;border-top:2px solid rgba(242,238,227,.25);padding-top:2rem}
+.archive h3{font-family:var(--serif);font-size:1.5rem;font-weight:700;margin-bottom:1.2rem}
+.archive h3 em{color:var(--hl);font-style:italic;font-weight:600}
+.arch-row{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;align-items:baseline;padding:.85rem .3rem;border-bottom:1px solid rgba(242,238,227,.14);text-decoration:none;transition:padding-left .2s,background .2s;border-radius:4px}
+.arch-row:hover{padding-left:.8rem;background:rgba(242,238,227,.05)}
+.arch-row .a-name{font-weight:700;font-size:1.08rem;min-width:180px}
+.arch-row:hover .a-name{color:var(--hl)}
+.arch-row .a-desc{flex:1;color:rgba(242,238,227,.65);font-size:.93rem;min-width:220px}
+.arch-row .a-meta{font-size:.85rem;font-weight:600;color:rgba(242,238,227,.8)}
+.arch-row .a-meta .st{color:var(--hl)}
+
+/* ---------- ink playground ---------- */
+#ink{background:var(--paper)}
+.canvas-shell{border:3px solid var(--ink);border-radius:8px;background:
+  repeating-linear-gradient(to bottom,transparent 0 33px,rgba(36,56,216,.14) 33px 34px),var(--page);
+  box-shadow:12px 12px 0 var(--ink);transform:rotate(-.6deg)}
+.canvas-bar{display:flex;flex-wrap:wrap;gap:.7rem;align-items:center;padding:1rem 1.1rem;border-bottom:2px solid var(--ink);background:var(--paper-2);border-radius:6px 6px 0 0}
+.canvas-bar .cb-label{font-family:var(--hand);font-size:1.4rem;color:var(--red);margin-right:auto;transform:rotate(-1deg)}
+.tool{display:inline-flex;align-items:center;gap:.5rem;border:2px solid var(--ink);background:var(--page);border-radius:99px;padding:.55rem 1rem;font-weight:700;min-height:44px;transition:all .18s}
+.tool i{width:16px;height:16px;border-radius:50%;border:2px solid var(--ink);display:block}
+.tool:hover{transform:translateY(-2px)}
+.tool[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.tool.danger:hover{background:var(--red);border-color:var(--red);color:#fff}
+#drawPad{display:block;width:100%;height:380px;touch-action:none;cursor:crosshair;border-radius:0 0 6px 6px}
+.canvas-hint{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;margin-top:1rem;font-size:.9rem;color:var(--ink-soft)}
+.canvas-hint .hand{font-size:1.3rem;color:var(--blue)}
+@media(max-width:640px){#drawPad{height:300px}}
+
+/* ---------- principles ---------- */
+#about{background:var(--paper-2);border-block:3px solid var(--ink)}
+.principles{display:grid;grid-template-columns:repeat(3,1fr);gap:2rem;margin-top:1rem}
+.note-card{background:var(--page);border:2px solid var(--ink);padding:2rem 1.6rem 1.7rem;box-shadow:7px 8px 0 var(--ink);position:relative;transition:transform .25s}
+.note-card:hover{transform:rotate(0deg) translateY(-5px)!important}
+.note-card::before{content:"";position:absolute;top:-13px;left:50%;transform:translateX(-50%) rotate(-2deg);width:92px;height:24px;background:rgba(255,208,46,.8);border:1px solid rgba(23,21,14,.2)}
+.note-card:nth-child(1){transform:rotate(-1.6deg)}
+.note-card:nth-child(2){transform:rotate(1.2deg);background:#fff3c4}
+.note-card:nth-child(3){transform:rotate(-.8deg)}
+.note-card .n-ic{width:52px;height:52px;border:2px solid var(--ink);border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:1.1rem;background:var(--paper)}
+.note-card .n-ic svg{width:26px;height:26px}
+.note-card h3{font-family:var(--serif);font-weight:900;font-size:1.5rem;line-height:1.15;margin-bottom:.6rem}
+.note-card p{color:var(--ink-soft);font-size:.98rem}
+.note-card .hand{color:var(--red);font-size:1.3rem;display:block;margin-top:1rem}
+@media(max-width:900px){.principles{grid-template-columns:1fr}}
+.snake-band{margin-top:4rem;background:var(--ink);border-radius:10px;padding:1.6rem 1.8rem;border:2px solid var(--ink);box-shadow:8px 8px 0 var(--red)}
+.snake-band .sb-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.6rem;color:var(--paper);margin-bottom:1rem}
+.snake-band .sb-head b{font-family:var(--serif);font-size:1.25rem}
+.snake-band .sb-head span{font-family:var(--hand);color:var(--hl);font-size:1.3rem}
+.snake-band img{width:100%;display:block;border-radius:6px;background:#0d1117}
+.stack-row{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:2.4rem;align-items:center}
+.stack-row .s-label{font-family:var(--serif);font-weight:700;font-size:1.2rem;margin-right:.4rem}
+.chip{border:2px solid var(--ink);border-radius:99px;padding:.45rem 1rem;font-weight:700;font-size:.92rem;background:var(--page);transition:all .18s;text-decoration:none}
+a.chip:hover{background:var(--hl);transform:translateY(-2px) rotate(-1deg)}
+.chip.blue{background:var(--blue);color:#fff;border-color:var(--blue)}
+.chip.red{background:var(--red);color:#fff;border-color:var(--red)}
+
+/* ---------- footer ---------- */
+footer{background:var(--ink);color:var(--paper);padding:6rem 0 2.5rem;position:relative;overflow:hidden}
+footer::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 12% 20%,rgba(217,43,31,.28),transparent 44%),radial-gradient(circle at 90% 85%,rgba(255,208,46,.15),transparent 42%)}
+footer .wrap{position:relative}
+.foot-big{font-family:var(--serif);font-weight:900;font-size:clamp(2.4rem,6vw,4.8rem);line-height:1.02;letter-spacing:-.02em;max-width:16ch}
+.foot-big em{font-style:italic;font-weight:600;color:var(--hl)}
+.foot-big .strike{position:relative;color:var(--red)}
+.foot-cta{margin-top:2.2rem;display:flex;flex-wrap:wrap;gap:1rem;align-items:center}
+.foot-hand{font-family:var(--hand);font-size:1.6rem;color:var(--hl);transform:rotate(-2deg)}
+.foot-grid{display:flex;flex-wrap:wrap;gap:1rem 3rem;justify-content:space-between;align-items:center;border-top:1px solid rgba(242,238,227,.25);margin-top:4.5rem;padding-top:1.8rem;font-size:.92rem;color:rgba(242,238,227,.7)}
+.foot-grid a{color:var(--paper);text-decoration:none;font-weight:600}
+.foot-grid a:hover{color:var(--hl)}
+.foot-grid .top-link{border:2px solid rgba(242,238,227,.4);border-radius:99px;padding:.55rem 1.1rem;min-height:44px;display:inline-flex;align-items:center}
+.foot-grid .top-link:hover{border-color:var(--hl)}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s cubic-bezier(.22,1,.36,1)}
+.rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+</style>
+<noscript><style>.rv{opacity:1!important;transform:none!important}#veil{display:none!important}</style></noscript>
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
-  <div class="site-shell">
-    <header class="site-header">
-      <a class="wordmark" href="#home" aria-label="v3ndettaaa home"><span class="accent">~/</span>v3ndettaaa<span class="accent">_</span></a>
-      <nav aria-label="Main navigation">
-        <a href="#about">about</a><a href="#projects">projects</a><a href="#contact">contact</a>
-      </nav>
-      <a class="header-github" href="https://github.com/v3ndettaaa">GitHub <span aria-hidden="true">↗</span></a>
-    </header>
-    <main id="main" tabindex="-1">
-      <section class="hero" id="home" aria-labelledby="hero-title">
-        <div class="session-line"><span><span class="status-dot" aria-hidden="true"></span> a little corner of the internet</span><span class="session-type">personal / portfolio</span></div>
-        <h1 id="hero-title" class="sr-only">V3NDETTAAA — developer</h1>
-        <div class="ascii-wrap" aria-hidden="true"><pre class="ascii-name">██╗   ██╗██████╗ ███╗   ██╗██████╗ ███████╗████████╗████████╗ █████╗  █████╗  █████╗
-██║   ██║╚════██╗████╗  ██║██╔══██╗██╔════╝╚══██╔══╝╚══██╔══╝██╔══██╗██╔══██╗██╔══██╗
-██║   ██║ █████╔╝██╔██╗ ██║██║  ██║█████╗     ██║      ██║   ███████║███████║███████║
-╚██╗ ██╔╝ ╚═══██╗██║╚██╗██║██║  ██║██╔══╝     ██║      ██║   ██╔══██║██╔══██║██╔══██║
- ╚████╔╝ ██████╔╝██║ ╚████║██████╔╝███████╗   ██║      ██║   ██║  ██║██║  ██║██║  ██║
-  ╚═══╝  ╚═════╝ ╚═╝  ╚═══╝╚═════╝╚══════╝   ╚═╝      ╚═╝   ╚═╝  ╚═╝╚═╝  ╚═╝╚═╝  ╚═╝</pre></div>
-        <div class="hero-content">
-          <div>
-            <p class="prompt"><span>v3ndettaaa@github</span><span class="muted">:~</span> $ <span class="command">hello, world</span></p>
-            <p class="hero-headline">Small tools.<br>Real-world problems.</p>
-            <p class="hero-description">Browser extensions, Python utilities, and Android apps.<br class="desktop-break"> Built to be useful. Shared in the open.</p>
-            <div class="hero-actions"><a class="button-primary" href="#projects">Explore projects <span aria-hidden="true">↘</span></a><a class="text-link" href="https://github.com/v3ndettaaa">View GitHub <span aria-hidden="true">↗</span></a></div>
-          </div>
-          <div class="ascii-terminal" aria-hidden="true"><div class="terminal-title"><span>~ / workspace</span><span>— □ ×</span></div><pre>       .----------------.
-       | $ make useful  |
-       |                |
-       |   &lt; / &gt;        |
-       |          _     |
-       '----------------'
-          /________\
-         /__________\</pre><div class="terminal-bottom"><span class="accent">[ok]</span> always a work in progress<span class="cursor">▮</span></div></div>
-        </div>
-        <div class="hero-foot"><span><span class="accent">//</span> less noise, more code.</span><a href="#about">scroll to explore <span aria-hidden="true">↓</span></a></div>
-      </section>
-      <section class="about section" id="about" aria-labelledby="about-title">
-        <div class="section-label"><h2 id="about-title"><span class="accent">$</span> whoami</h2><span class="file-label">about.md</span></div>
-        <div class="about-grid"><div><p class="about-intro">Hey, I'm V<span class="accent">.</span></p><p class="body-copy">A developer with a growing collection of small, practical tools. My public projects span a quieter browsing experience, offline PDF annotation, connectivity, and study planning.</p><p class="body-copy">Different problems. Same idea: make something useful, then share the source.</p><div class="stack" aria-label="Languages used in public projects"><span>Python</span><span>JavaScript</span><span>Kotlin</span></div></div>
-          <div class="profile-data"><div class="data-heading"><span class="muted">{</span> github.json</div><dl><div><dt>username</dt><dd><a href="https://github.com/v3ndettaaa">"v3ndettaaa"</a></dd></div><div><dt>public_repos</dt><dd id="repo-stat">10</dd></div><div><dt>followers</dt><dd id="follower-stat">5</dd></div><div><dt>following</dt><dd id="following-stat">8</dd></div><div><dt>on_github_since</dt><dd>2023</dd></div></dl><span class="muted">}</span></div></div>
-      </section>
-      <section class="section projects" id="projects" aria-labelledby="projects-title">
-        <div class="section-label"><h2 id="projects-title"><span class="accent">$</span> ls ~/projects</h2><span class="file-label" id="project-count">8 repositories</span></div>
-        <div class="projects-intro"><p>A few things I've put into the world.</p><span class="muted">source included.</span></div>
-        <div class="project-grid" id="project-grid"></div>
-        <noscript><p>Browse all projects on <a href="https://github.com/v3ndettaaa?tab=repositories">GitHub</a>. Enable JavaScript to display the repository list here.</p></noscript>
-        <div class="projects-bottom"><p id="data-status" role="status">Showing saved GitHub data.</p><a class="text-link" href="https://github.com/v3ndettaaa?tab=repositories">All repositories <span aria-hidden="true">↗</span></a></div>
-      </section>
-      <section class="section contact" id="contact" aria-labelledby="contact-title"><div class="section-label"><h2 id="contact-title"><span class="accent">$</span> cat contact.txt</h2><span class="file-label">say hello</span></div><div class="contact-content"><div><p class="contact-headline">Good things start<br>with a conversation<span class="accent">.</span></p><p class="body-copy">Explore a repo. Open an issue. Build on an idea.</p></div><a class="button-primary" href="https://github.com/v3ndettaaa">Find me on GitHub <span aria-hidden="true">↗</span></a></div></section>
-    </main>
-    <footer><span><span class="accent">~/</span>v3ndettaaa <span class="muted">— built with intent.</span></span><a href="#home">back to top <span aria-hidden="true">↑</span></a><span class="exit-code">exit <span class="accent">0</span><span class="cursor">▮</span></span></footer>
+
+<div id="penCursor" aria-hidden="true"></div>
+
+<div id="veil" aria-hidden="true">
+  <div>
+    <div class="vname">v3ndetta<em>aa</em></div>
+    <div class="vsub">hello, welcome in…</div>
   </div>
+</div>
+
+<header id="siteHeader">
+  <nav class="wrap" aria-label="Main">
+    <a class="brand" href="#top">
+      <img src="https://avatars.githubusercontent.com/u/136707635?v=4" alt="v3ndettaaa avatar" width="34" height="34">
+      v3ndettaaa<span class="star">★</span>
+    </a>
+    <div class="links">
+      <a href="#work">Work</a>
+      <a href="#ink">Drawing pad</a>
+      <a href="#about">About me</a>
+      <a href="#contact">Contact</a>
+    </div>
+    <a class="btn btn-ink" href="https://github.com/v3ndettaaa" target="_blank" rel="noopener" style="padding:.6rem 1.15rem">
+      <svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+      GitHub
+    </a>
+  </nav>
+</header>
+
+<main id="top">
+
+  <!-- ================= HERO ================= -->
+  <section class="hero" id="hero" style="padding-top:9.5rem">
+    <canvas id="inkTrail" aria-hidden="true"></canvas>
+    <div class="wrap">
+      <div>
+        <p class="hero-kicker"><span class="dot" aria-hidden="true"></span> v3ndettaaa — personal portfolio</p>
+        <h1>
+          Hi, I’m <span class="hl-word">v3ndettaaa.</span><br>
+          I <span class="circle-wrap">build<svg viewBox="0 0 220 90" preserveAspectRatio="none" aria-hidden="true"><path id="circlePath" d="M18,52 C14,18 96,4 150,10 C198,15 214,34 206,55 C197,80 110,88 58,80 C22,74 8,66 16,48 C20,38 34,30 52,26"/></svg></span> small tools<br>
+          <span class="serif-it">for reading, writing</span> <span class="red">&amp; everyday work.</span>
+        </h1>
+        <p class="hero-sub">I’m a developer who likes <strong>simple, private software</strong> — things that work offline and keep your files on your own machine. This page is a small collection of what I’ve built and tinkered with: a PDF editor, a Markdown editor, Telegram bots, study helpers, and a few experiments. Most of it is in <strong>English and Persian</strong>, and the code is on GitHub.</p>
+        <div class="hero-ctas">
+          <a class="btn btn-ink" href="#work">See the projects</a>
+          <a class="btn btn-ghost" href="https://github.com/v3ndettaaa" target="_blank" rel="noopener">Find me on GitHub</a>
+        </div>
+        <span class="hero-note">psst — move your cursor, the page responds ↓</span>
+        <div class="hero-stats" aria-label="GitHub statistics">
+          <div><b data-count id="statRepos">14</b><span>public repositories</span></div>
+          <div><b data-count id="statStars">51</b><span>stars on GitHub</span></div>
+          <div><b data-count id="statStarred">41</b><span>projects I follow</span></div>
+          <div><b>EN / FA</b><span>English &amp; Persian</span></div>
+        </div>
+      </div>
+
+      <div class="doc-stack" aria-hidden="true">
+        <img class="avatar-badge" src="https://avatars.githubusercontent.com/u/136707635?v=4" alt="">
+        <div class="sticky sticky-a"><p>hi there — thanks for stopping by!</p></div>
+        <div class="doc-main">
+          <div class="doc-bar"><i></i><i></i><i></i><span>about-me.md — hello</span></div>
+          <p class="doc-page-title">A short page about<br>the person behind<br>the projects.</p>
+          <div class="doc-lines"><i></i><i></i><i></i><i></i><i></i></div>
+          <svg class="doc-scribble" viewBox="0 0 300 70">
+            <path d="M6,52 C60,18 120,64 170,34 C210,12 250,44 294,22"/>
+            <path d="M170,34 C190,55 225,58 248,46" stroke="#d92b1f"/>
+          </svg>
+          <div class="doc-foot"><span class="tag">Open source</span><span>projects &amp; experiments</span></div>
+        </div>
+        <div class="sticky sticky-b">
+          <span class="fa" dir="rtl" lang="fa">سلام، من وندتا هستم</span>
+          <small>hi, i’m v3ndettaaa →</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track" id="marqueeTrack">
+      <span>TypeScript <em>✦</em></span><span>Python <em>✦</em></span><span>Kotlin <em>✦</em></span><span>JavaScript <em>✦</em></span><span>PDF editing <em>✦</em></span><span>Markdown <em>✦</em></span><span>Persian &amp; RTL <em>✦</em></span><span>Offline-first <em>✦</em></span><span>Telegram bots <em>✦</em></span><span>Desktop apps <em>✦</em></span><span>Study helpers <em>✦</em></span><span>Small experiments <em>✦</em></span>
+    </div>
+  </div>
+
+  <!-- ================= WORK ================= -->
+  <section id="work" class="on-dark">
+    <div class="wrap">
+      <div class="sec-head rv">
+        <h2>Things I’ve <span class="serif-it">built</span> &amp; tinkered with.</h2>
+        <p>These are my public projects on GitHub — a PDF editor, a Markdown editor, bots, study helpers, and a few smaller things. Pick a name to read a short description. The code for all of it is linked.</p>
+      </div>
+
+      <div class="desk">
+        <div>
+          <div class="filters" role="group" aria-label="Filter projects">
+            <button type="button" data-filter="all" aria-pressed="true">Everything</button>
+            <button type="button" data-filter="writing" aria-pressed="false">Writing tools</button>
+            <button type="button" data-filter="utility" aria-pressed="false">Utilities</button>
+            <button type="button" data-filter="experiment" aria-pressed="false">Experiments</button>
+          </div>
+          <div class="proj-list" id="projList" role="listbox" aria-label="Featured projects"></div>
+        </div>
+
+        <div class="stage rv">
+          <div class="stage-paper">
+            <span class="tape" aria-hidden="true"></span>
+            <div class="stage-top">
+              <h3 id="stName">veditor</h3>
+              <span class="lang" id="stLang">TypeScript</span>
+            </div>
+            <p class="stage-desc" id="stDesc">A private PDF editor and annotator. You can write on PDFs with pen-pressure support, add shapes and sticky notes, and export the result as a new PDF. It also supports Persian and right-to-left text.</p>
+            <span class="stage-note" id="stNote">a PDF editor with ink that follows your pen</span>
+            <div class="mock" id="stMock" aria-hidden="true"><p class="m-title">lecture-notes.pdf</p><div class="m-lines"><i style="width:92%"></i><i class="b" style="width:70%"></i><i style="width:84%"></i><i class="r" style="width:52%"></i></div><span class="mini-sticky">remember this!</span></div>
+            <div class="stage-actions">
+              <a class="btn btn-ink" id="stLink" href="https://github.com/v3ndettaaa/veditor" target="_blank" rel="noopener">View on GitHub</a>
+              <span class="stage-stars" id="stStars">★ <b>24</b> stars</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="archive rv">
+        <h3>More projects <em>— older &amp; smaller</em></h3>
+        <div id="archList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= INK PLAYGROUND ================= -->
+  <section id="ink">
+    <div class="wrap">
+      <div class="sec-head rv">
+        <h2>A small <span class="serif-it">drawing pad.</span></h2>
+        <p>I like tools where you can write by hand, so there’s a little ink pad here — just for fun. Slow strokes come out thicker, fast ones thinner. Whatever you draw stays in your browser; nothing is uploaded.</p>
+      </div>
+
+      <div class="rv">
+        <div class="canvas-shell">
+          <div class="canvas-bar">
+            <span class="cb-label">drawing pad ↓</span>
+            <button type="button" class="tool" data-tool="red" aria-pressed="true"><i style="background:#d92b1f"></i>Red pen</button>
+            <button type="button" class="tool" data-tool="blue" aria-pressed="false"><i style="background:#2438d8"></i>Blue ink</button>
+            <button type="button" class="tool" data-tool="hl" aria-pressed="false"><i style="background:#ffd02e"></i>Highlighter</button>
+            <button type="button" class="tool danger" id="clearPad" aria-label="Clear the canvas">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m1 0-1 14H8L7 6"/></svg>
+              Clear page
+            </button>
+          </div>
+          <canvas id="drawPad" aria-label="Drawing canvas. Use your mouse, finger or stylus to draw with virtual ink."></canvas>
+        </div>
+        <div class="canvas-hint">
+          <span>Speed changes the stroke — slow down to press, flick to go thin. That’s pressure, simulated.</span>
+          <span class="hand">sign your name, go on ↑</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ABOUT ================= -->
+  <section id="about">
+    <div class="wrap">
+      <div class="sec-head rv">
+        <h2>A little <span class="serif-it">about me.</span></h2>
+        <p>I’m v3ndettaaa, a developer who builds small tools in my spare time. This page collects my public projects in one place. A few ideas show up in most of them:</p>
+      </div>
+
+      <div class="principles">
+        <article class="note-card rv">
+          <div class="n-ic" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#17150e" stroke-width="2"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+          </div>
+          <h3>Works on your machine</h3>
+          <p>Where I can, I make tools that run locally and work offline, without needing an account. Your files stay on your device.</p>
+          <span class="hand">no account needed</span>
+        </article>
+
+        <article class="note-card rv">
+          <div class="n-ic" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#17150e" stroke-width="2"><path d="M4 6h16M4 12h10M4 18h13"/><path d="M17 16l4 4m0-4-4 4" stroke="#d92b1f"/></svg>
+          </div>
+          <h3>English &amp; Persian</h3>
+          <p>I work in both languages, so projects often support Persian text and right-to-left layouts alongside English.</p>
+          <span class="hand">both directions →</span>
+        </article>
+
+        <article class="note-card rv">
+          <div class="n-ic" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#17150e" stroke-width="2"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z" stroke-linejoin="round"/></svg>
+          </div>
+          <h3>Plain files, simple tools</h3>
+          <p>Most projects try to do one job well and save real files you can keep — a PDF, a Markdown file, a note. Open it, use it, keep the result.</p>
+          <span class="hand">open → use → keep the file</span>
+        </article>
+      </div>
+
+      <div class="snake-band rv">
+        <div class="sb-head">
+          <b>My GitHub contributions</b>
+          <span>generated from my profile ↑</span>
+        </div>
+        <img src="https://raw.githubusercontent.com/v3ndettaaa/v3ndettaaa/snake-output/snake.svg" alt="GitHub contribution graph with a snake eating the contribution squares, generated from v3ndettaaa’s profile repository" loading="lazy" onerror="this.parentElement.style.display='none'">
+      </div>
+
+      <div class="stack-row rv" aria-label="Main technologies">
+        <span class="s-label">Languages I use</span>
+        <span class="chip blue">TypeScript</span>
+        <span class="chip red">Python</span>
+        <span class="chip">Kotlin</span>
+        <span class="chip">JavaScript</span>
+        <span class="chip">C++ / GTK</span>
+        <span class="chip">CSS</span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer id="contact">
+  <div class="wrap">
+    <p class="foot-big rv">That’s <em>it</em> — thanks for <span class="strike">reading.</span> looking.</p>
+    <div class="foot-cta rv">
+      <a class="btn btn-paper" href="https://github.com/v3ndettaaa" target="_blank" rel="noopener">
+        <svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        github.com/v3ndettaaa
+      </a>
+      <a class="btn btn-ghost" href="#work" style="color:var(--paper);border-color:rgba(242,238,227,.5)">Back to the projects ↑</a>
+      <span class="foot-hand">say hello on GitHub ↑</span>
+    </div>
+
+    <div class="foot-grid">
+      <span>© <span id="year">2026</span> v3ndettaaa · set in Fraunces &amp; Space Grotesk · inked in one HTML file</span>
+      <span>
+        <a href="https://github.com/v3ndettaaa?tab=repositories" target="_blank" rel="noopener">Repositories</a> ·
+        <a href="https://github.com/v3ndettaaa?tab=stars" target="_blank" rel="noopener">Starred</a> ·
+        <a href="https://github.com/v3ndettaaa?tab=followers" target="_blank" rel="noopener">Followers</a>
+      </span>
+      <a class="top-link" href="#top">Back to the top of the page ↑</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- loader + circled word ---------- */
+window.addEventListener("load", function(){
+  setTimeout(function(){
+    document.getElementById("veil").classList.add("gone");
+    const p = document.getElementById("circlePath");
+    if(p) p.classList.add("drawn");
+  }, reduced ? 50 : 650);
+});
+setTimeout(function(){ document.getElementById("veil").classList.add("gone"); }, 3200);
+
+/* ---------- header ---------- */
+const header = document.getElementById("siteHeader");
+addEventListener("scroll", function(){
+  header.classList.toggle("scrolled", scrollY > 40);
+}, {passive:true});
+
+/* ---------- pen cursor ---------- */
+const cursor = document.getElementById("penCursor");
+if(cursor && matchMedia("(pointer:fine)").matches && !reduced){
+  let cx = innerWidth/2, cy = innerHeight/2, tx = cx, ty = cy;
+  addEventListener("pointermove", function(e){ tx = e.clientX; ty = e.clientY; }, {passive:true});
+  (function loop(){
+    cx += (tx-cx)*.22; cy += (ty-cy)*.22;
+    cursor.style.transform = "translate("+cx+"px,"+cy+"px)";
+    requestAnimationFrame(loop);
+  })();
+  document.querySelectorAll("a,button,.proj-btn").forEach(function(el){
+    el.addEventListener("pointerenter", function(){ cursor.classList.add("big"); });
+    el.addEventListener("pointerleave", function(){ cursor.classList.remove("big"); });
+  });
+} else if(cursor){ cursor.style.display = "none"; }
+
+/* ---------- marquee: duplicate for seamless loop ---------- */
+const track = document.getElementById("marqueeTrack");
+track.innerHTML += track.innerHTML;
+
+/* ---------- reveal on scroll ---------- */
+if(reduced){
+  document.querySelectorAll(".rv").forEach(function(el){ el.classList.add("in"); });
+} else {
+  const io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); }
+    });
+  }, {threshold:.12});
+  document.querySelectorAll(".rv").forEach(function(el){ io.observe(el); });
+}
+
+/* ---------- hero ink trail (pressure = inverse speed) ---------- */
+const hero = document.getElementById("hero");
+const trail = document.getElementById("inkTrail");
+if(trail && !reduced && matchMedia("(pointer:fine)").matches){
+  const tctx = trail.getContext("2d");
+  let last = null, trailOn = true;
+  function sizeTrail(){
+    const r = hero.getBoundingClientRect();
+    trail.width = r.width; trail.height = r.height;
+    tctx.lineCap = "round"; tctx.lineJoin = "round";
+  }
+  sizeTrail(); addEventListener("resize", sizeTrail);
+  new IntersectionObserver(function(en){ trailOn = en[0].isIntersecting; }).observe(hero);
+  addEventListener("pointermove", function(e){
+    if(!trailOn) return;
+    const r = hero.getBoundingClientRect();
+    const x = e.clientX - r.left, y = e.clientY - r.top;
+    if(x < 0 || y < 0 || x > r.width || y > r.height){ last = null; return; }
+    if(last){
+      const dx = x-last.x, dy = y-last.y, dist = Math.hypot(dx,dy);
+      const w = Math.max(1.2, 9 - dist*.14);
+      tctx.strokeStyle = "rgba(217,43,31,0.5)";
+      tctx.lineWidth = w;
+      tctx.beginPath(); tctx.moveTo(last.x,last.y); tctx.lineTo(x,y); tctx.stroke();
+    }
+    last = {x:x,y:y};
+  }, {passive:true});
+  (function fade(){
+    if(trailOn && trail.width){
+      tctx.globalCompositeOperation = "destination-out";
+      tctx.fillStyle = "rgba(0,0,0,0.012)";
+      tctx.fillRect(0,0,trail.width,trail.height);
+      tctx.globalCompositeOperation = "source-over";
+    }
+    requestAnimationFrame(fade);
+  })();
+}
+
+/* ---------- projects data (fetched live from GitHub, baked fallback) ---------- */
+const PROJECTS = [
+  {name:"veditor", full:"v3ndettaaa/veditor", lang:"TypeScript", stars:24, cat:"writing",
+   desc:"A private PDF editor and annotator. Write on PDFs with pen-pressure support, add shapes and sticky notes, and export a new PDF. Supports Persian and right-to-left text, and works offline.",
+   note:"a PDF editor with ink that follows your pen", mock:"pdf"},
+  {name:"HaveAll", full:"v3ndettaaa/HaveAll", lang:"Python", stars:19, cat:"utility",
+   desc:"have it all! — a small Python project that keeps a collection of useful things in one place.",
+   note:"a collection, in one place", mock:"stack"},
+  {name:"vmd", full:"v3ndettaaa/vmd", lang:"TypeScript", stars:0, cat:"writing",
+   desc:"An offline Markdown editor for writing and reading on desktop. It has Source, WYSIWYG and Split views, themes, and support for Persian and right-to-left text.",
+   note:"Markdown, in English and Persian", mock:"md"},
+  {name:"GetRidOfThem", full:"v3ndettaaa/GetRidOfThem", lang:"JavaScript", stars:3, cat:"experiment",
+   desc:"A small JavaScript experiment — “a simple way to have your mental health” — about letting go of things that weigh on you.",
+   note:"a small, calm experiment", mock:"calm"},
+  {name:"Konkur-Helper", full:"v3ndettaaa/Konkur-Helper", lang:"Kotlin", stars:2, cat:"utility",
+   desc:"A simple study planner for Konkur students, written in Kotlin. It helps you map out study time like a maze, step by step.",
+   note:"help planning study time", mock:"maze"},
+  {name:"ServerFlow", full:"v3ndettaaa/ServerFlow", lang:"Python", stars:0, cat:"utility",
+   desc:"A Telegram bot for managing a VPS and deploying over SSH — basic server tasks from your phone, without opening a terminal.",
+   note:"manage a server from Telegram", mock:"nodes"}
+];
+const ARCHIVE = [
+  {name:"whoisaround", desc:"who is around you?", lang:"—", stars:1, year:"2026"},
+  {name:"vdf", desc:"a pdf editor to use!", lang:"JavaScript", stars:0, year:"2026"},
+  {name:"IranNetScanner", desc:"All-in-one terminal network scanning and diagnostic tool for Iran’s Internet environment.", lang:"Python", stars:0, year:"2026"},
+  {name:"TgProxBot", desc:"A Telegram proxy bot, written in Python.", lang:"Python", stars:0, year:"2025"},
+  {name:"vournalpp", desc:"Handwriting note-taking with PDF annotation on Linux, macOS & Windows — forked and studied.", lang:"C++ / GTK", stars:0, year:"2026"},
+  {name:"v3ndettaaa.github.io", desc:"My previous portfolio site.", lang:"CSS", stars:1, year:"2026"}
+];
+
+const MOCKS = {
+  pdf: '<p class="m-title">lecture-notes.pdf</p><div class="m-lines"><i style="width:92%"></i><i class="b" style="width:70%"></i><i style="width:84%"></i><i class="r" style="width:52%"></i></div>'
+     + '<svg class="mock-svg" viewBox="0 0 320 60" style="margin-top:.8rem"><path d="M8,40 C70,10 140,52 200,26 C240,10 280,34 312,18" fill="none" stroke="#2438d8" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="252" cy="24" rx="52" ry="17" fill="none" stroke="#d92b1f" stroke-width="3" transform="rotate(-4 252 24)"/></svg>'
+     + '<span class="mini-sticky">remember this!</span>',
+  md: '<p class="m-title"># عنوان — و English too</p><div class="m-lines"><i style="width:88%"></i><i class="y" style="width:63%"></i><i style="width:76%"></i><i class="b" style="width:44%"></i></div><span class="mini-sticky">Source · WYSIWYG · Split</span>',
+  stack: '<p class="m-title">have it all!</p><div class="m-lines"><i style="width:80%"></i><i style="width:66%"></i><i class="b" style="width:74%"></i><i class="y" style="width:50%"></i></div><span class="mini-sticky">everything, one place ↑</span>',
+  calm: '<p class="m-title" style="text-align:center;font-family:var(--hand);font-size:1.7rem;color:#0e7c6b">breathe in… let go…</p><svg class="mock-svg" viewBox="0 0 320 90"><circle cx="120" cy="45" r="26" fill="none" stroke="#0e7c6b" stroke-width="3"/><circle cx="170" cy="45" r="34" fill="none" stroke="#2438d8" stroke-width="3" opacity=".6"/><circle cx="215" cy="45" r="20" fill="none" stroke="#d92b1f" stroke-width="3" opacity=".7"/></svg><span class="mini-sticky">lighter now?</span>',
+  maze: '<p class="m-title">study maze, planned</p><svg class="mock-svg" viewBox="0 0 320 110"><path d="M14,95 L14,30 L90,30 L90,70 L160,70 L160,22 L235,22 L235,62 L306,62" fill="none" stroke="#17150e" stroke-width="4"/><path d="M14,95 L14,30 L90,30 L90,70 L160,70 L160,22 L235,22 L235,62 L306,62" fill="none" stroke="#d92b1f" stroke-width="3" stroke-dasharray="1 9" stroke-linecap="round"/><circle cx="306" cy="62" r="8" fill="#ffd02e" stroke="#17150e" stroke-width="2.5"/></svg><span class="mini-sticky">exit → university</span>',
+  nodes: '<p class="m-title">your servers, from Telegram</p><svg class="mock-svg" viewBox="0 0 320 100"><g stroke="#17150e" stroke-width="2.5"><line x1="60" y1="50" x2="160" y2="22"/><line x1="60" y1="50" x2="160" y2="78"/><line x1="160" y1="22" x2="262" y2="50"/><line x1="160" y1="78" x2="262" y2="50"/></g><circle cx="60" cy="50" r="17" fill="#ffd02e" stroke="#17150e" stroke-width="2.5"/><circle cx="160" cy="22" r="12" fill="#2438d8" stroke="#17150e" stroke-width="2.5"/><circle cx="160" cy="78" r="12" fill="#d92b1f" stroke="#17150e" stroke-width="2.5"/><circle cx="262" cy="50" r="14" fill="#0e7c6b" stroke="#17150e" stroke-width="2.5"/></svg><span class="mini-sticky">ssh, deployed ✓</span>'
+};
+
+const list = document.getElementById("projList");
+const stName = document.getElementById("stName"), stLang = document.getElementById("stLang"),
+      stDesc = document.getElementById("stDesc"), stNote = document.getElementById("stNote"),
+      stMock = document.getElementById("stMock"), stLink = document.getElementById("stLink"),
+      stStars = document.getElementById("stStars");
+
+function selectProject(p, btn){
+  document.querySelectorAll(".proj-btn").forEach(function(b){ b.classList.toggle("active", b === btn); b.setAttribute("aria-selected", b === btn); });
+  stName.textContent = p.name;
+  stLang.textContent = p.lang;
+  stDesc.textContent = p.desc;
+  stNote.textContent = p.note;
+  stMock.innerHTML = MOCKS[p.mock] || "";
+  stLink.href = "https://github.com/" + p.full;
+  stStars.innerHTML = "★ <b>" + p.stars + "</b> star" + (p.stars === 1 ? "" : "s");
+  if(!reduced){
+    stMock.parentElement.animate(
+      [{transform:"rotate(-1deg) translateY(6px)",opacity:.55},{transform:"rotate(-1deg) translateY(0)",opacity:1}],
+      {duration:320, easing:"ease-out"}
+    );
+  }
+}
+
+PROJECTS.forEach(function(p, i){
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "proj-btn" + (p.name === "veditor" ? " active" : "");
+  b.setAttribute("role","option"); b.setAttribute("aria-selected", p.name === "veditor" ? "true" : "false");
+  b.dataset.cat = p.cat;
+  b.innerHTML = '<span class="p-name">' + p.name + '</span>' +
+    '<span class="p-meta"><span class="stars">★ ' + p.stars + '</span>' + p.lang + '</span>' +
+    '<span class="p-desc">' + p.desc + '</span>';
+  b.addEventListener("click", function(){ selectProject(p, b); });
+  b.addEventListener("mouseenter", function(){ if(matchMedia("(pointer:fine)").matches) selectProject(p, b); });
+  list.appendChild(b);
+});
+
+/* seed the stage with the first project; the rest are one click away */
+(function(){
+  const first = document.querySelector(".proj-btn.active");
+  if(first) selectProject(PROJECTS[0], first);
+})();
+
+/* filters */
+document.querySelectorAll("[data-filter]").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    document.querySelectorAll("[data-filter]").forEach(function(x){ x.setAttribute("aria-pressed", x === btn); });
+    const f = btn.dataset.filter;
+    let firstVisible = null;
+    document.querySelectorAll(".proj-btn").forEach(function(b){
+      const show = f === "all" || b.dataset.cat === f;
+      b.classList.toggle("hidden", !show);
+      if(show && !firstVisible) firstVisible = b;
+    });
+    if(firstVisible) firstVisible.click();
+  });
+});
+
+/* archive */
+const arch = document.getElementById("archList");
+ARCHIVE.forEach(function(r){
+  const a = document.createElement("a");
+  a.className = "arch-row";
+  a.href = "https://github.com/v3ndettaaa/" + r.name;
+  a.target = "_blank"; a.rel = "noopener";
+  a.innerHTML = '<span class="a-name">' + r.name + '</span><span class="a-desc">' + r.desc + '</span>' +
+    '<span class="a-meta">' + r.lang + ' · <span class="st">★ ' + r.stars + '</span> · ' + r.year + '</span>';
+  arch.appendChild(a);
+});
+
+/* ---------- live GitHub stats (graceful fallback to baked numbers) ---------- */
+function animateCount(el, to){
+  if(!el || reduced){ if(el) el.textContent = to; return; }
+  const t0 = performance.now(), dur = 900;
+  (function tick(t){
+    const k = Math.min(1,(t-t0)/dur), e = 1-Math.pow(1-k,3);
+    el.textContent = Math.round(to*e);
+    if(k < 1) requestAnimationFrame(tick);
+  })(t0);
+}
+fetch("https://api.github.com/users/v3ndettaaa/repos?per_page=100", {headers:{Accept:"application/vnd.github+json"}})
+  .then(function(r){ return r.ok ? r.json() : Promise.reject(r.status); })
+  .then(function(repos){
+    const stars = repos.reduce(function(s,x){ return s + (x.stargazers_count||0); }, 0);
+    animateCount(document.getElementById("statRepos"), repos.length || 14);
+    animateCount(document.getElementById("statStars"), stars || 51);
+    /* refresh star counts on cards when the API differs */
+    repos.forEach(function(x){
+      const p = PROJECTS.find(function(q){ return q.full.endsWith("/"+x.name); });
+      if(p && x.stargazers_count !== p.stars){
+        p.stars = x.stargazers_count;
+        document.querySelectorAll(".proj-btn").forEach(function(b){
+          if(b.querySelector(".p-name").textContent === p.name){
+            const s = b.querySelector(".stars"); if(s) s.textContent = "★ " + p.stars;
+          }
+        });
+      }
+    });
+  })
+  .catch(function(){ /* baked numbers stay */ });
+
+/* ---------- ink playground ---------- */
+const pad = document.getElementById("drawPad");
+if(pad){
+  const ctx = pad.getContext("2d");
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+  let tool = "red", drawing = false, lastPt = null, downT = 0;
+  const TOOLS = {
+    red:  function(w){ ctx.strokeStyle = "rgba(217,43,31,0.88)"; ctx.lineWidth = w; ctx.globalCompositeOperation = "source-over"; },
+    blue: function(w){ ctx.strokeStyle = "rgba(36,56,216,0.88)"; ctx.lineWidth = w; ctx.globalCompositeOperation = "source-over"; },
+    hl:   function(w){ ctx.strokeStyle = "rgba(255,208,46,0.45)"; ctx.lineWidth = Math.max(18, w*5); ctx.globalCompositeOperation = "multiply"; }
+  };
+  function fitPad(){
+    const r = pad.getBoundingClientRect(), dpr = Math.min(devicePixelRatio||1, 2);
+    const img = document.createElement("canvas");
+    img.width = pad.width; img.height = pad.height;
+    if(pad.width) img.getContext("2d").drawImage(pad,0,0);
+    pad.width = Math.max(1, Math.round(r.width*dpr));
+    pad.height = Math.max(1, Math.round(r.height*dpr));
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.drawImage(img,0,0,img.width,img.height,0,0,r.width,r.height);
+  }
+  fitPad(); addEventListener("resize", fitPad);
+  document.querySelectorAll("[data-tool]").forEach(function(b){
+    b.addEventListener("click", function(){
+      tool = b.dataset.tool;
+      document.querySelectorAll("[data-tool]").forEach(function(x){ x.setAttribute("aria-pressed", x === b); });
+    });
+  });
+  document.getElementById("clearPad").addEventListener("click", function(){
+    ctx.save(); ctx.setTransform(1,0,0,1,0,0);
+    ctx.clearRect(0,0,pad.width,pad.height); ctx.restore();
+  });
+  function pos(e){
+    const r = pad.getBoundingClientRect();
+    return {x:e.clientX-r.left, y:e.clientY-r.top};
+  }
+  pad.addEventListener("pointerdown", function(e){
+    drawing = true; downT = performance.now();
+    pad.setPointerCapture(e.pointerId);
+    lastPt = pos(e);
+    TOOLS[tool](3);
+    ctx.beginPath(); ctx.moveTo(lastPt.x,lastPt.y); ctx.lineTo(lastPt.x+.1,lastPt.y+.1); ctx.stroke();
+  });
+  pad.addEventListener("pointermove", function(e){
+    if(!drawing || !lastPt) return;
+    const p = pos(e);
+    const dist = Math.hypot(p.x-lastPt.x, p.y-lastPt.y);
+    const dt = Math.max(1, performance.now()-downT);
+    const speed = dist/Math.max(1,dt)*16;
+    const w = tool === "hl" ? 26 : Math.max(1.4, 7 - speed*.35) + (dist < 2 ? 1.5 : 0);
+    TOOLS[tool](w);
+    ctx.beginPath();
+    ctx.moveTo(lastPt.x,lastPt.y);
+    const mx = (lastPt.x+p.x)/2, my = (lastPt.y+p.y)/2;
+    ctx.quadraticCurveTo(lastPt.x,lastPt.y,mx,my);
+    ctx.lineTo(p.x,p.y);
+    ctx.stroke();
+    lastPt = p;
+  });
+  function stop(){ drawing = false; lastPt = null; }
+  pad.addEventListener("pointerup", stop);
+  pad.addEventListener("pointercancel", stop);
+  pad.addEventListener("pointerleave", stop);
+}
+
+document.getElementById("year").textContent = new Date().getFullYear();
+})();
+</script>
 </body>
 </html>
